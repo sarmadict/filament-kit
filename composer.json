@@ -1,0 +1,41 @@
+{
+    "$schema": "https://getcomposer.org/schema.json",
+    "name": "sarmadict/filament-kit",
+    "description": "Filament panel styling, localized resources, related-record links and model concerns for Laravel admin panels.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "filament",
+        "laravel",
+        "admin-panel",
+        "resources"
+    ],
+    "require": {
+        "php": "^8.3",
+        "filament/filament": "^5.10",
+        "laravel/framework": "^12.0 || ^13.0"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^10.0 || ^11.0",
+        "phpunit/phpunit": "^11.5 || ^12.5"
+    },
+    "suggest": {
+        "laravel/boost": "Install the bundled filament-kit-development skill for your coding agents.",
+        "spatie/laravel-settings": "Persist settings edited through the optional SettingsPage base class."
+    },
+    "autoload": {
+        "psr-4": {
+            "Sarmadict\\FilamentKit\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Sarmadict\\FilamentKit\\FilamentKitServiceProvider"
+            ]
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
+    }
+}
