@@ -50,9 +50,16 @@ class KitIntegrationTest extends TestCase
 
     public function test_auditing_uses_the_hosts_auth_model_and_preserves_the_original_creator(): void
     {
-        config(['auth.providers.users.model' => KitEditor::class]);
+        config([
+            'auth.providers.users.model' => KitEditor::class,
+            'auth.providers.readers' => ['driver' => 'eloquent', 'model' => KitReader::class],
+            'auth.guards.reader' => ['driver' => 'session', 'provider' => 'readers'],
+        ]);
 
         Schema::create('kit_editors', function (Blueprint $table): void {
+            $table->id();
+        });
+        Schema::create('kit_readers', function (Blueprint $table): void {
             $table->id();
         });
         Schema::create('kit_articles', function (Blueprint $table): void {
@@ -75,10 +82,22 @@ class KitIntegrationTest extends TestCase
         $this->assertTrue($article->fresh()->creator->is($author));
         $this->assertTrue($article->fresh()->updater->is($editor));
         $this->assertFalse(KitArticle::enabled()->whereKey($article->getKey())->exists());
+
+        $reader = KitReader::forceCreate(['id' => $author->getKey()]);
+        $this->actingAs($reader, 'reader');
+        $article->forceFill(['state' => State::Enabled])->save();
+
+        $this->assertTrue($article->fresh()->creator->is($author));
+        $this->assertTrue($article->fresh()->updater->is($editor));
     }
 }
 
 class KitEditor extends Authenticatable
+{
+    public $timestamps = false;
+}
+
+class KitReader extends Authenticatable
 {
     public $timestamps = false;
 }
